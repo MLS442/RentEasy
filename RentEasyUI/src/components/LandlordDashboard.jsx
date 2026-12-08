@@ -1,30 +1,60 @@
 import { useState, useEffect } from 'react'
 import TicketService from '../services/TicketService'
+import TenantService from '../services/TenantService'
+import PropertyService from '../services/PropertyService'
 
-export const LandlordDashboard = ({ name, tenants, properties }) => {
+export const LandlordDashboard = ({ name }) => {
 
     const [tickets, setTickets] = useState([])
     const [isLoading, setIsLoading] = useState(true)
-    // Note: In the conversation you also declared tenants and properties state here:
-    // const [tenants, setTenants] = useState([])
-    // const [properties, setProperties] = useState([])
+    const [tenants, setTenants] = useState([])
+    const [properties, setProperties] = useState([])
 
     useEffect(() => {
-        async function getTickets() {
-            try {
-                const response = await TicketService.getTickets()
-                if (!response.ok) throw new Error(`Response Status: ${response.status}`)
-                const result = await response.json()
-                setTickets(result)
-            } catch (error) {
-                console.error('Failed to fecth the tickets:', error)
-                alert("Could not load the tickets. Please try again.")
+        async function loadDashboard() {
+
+            async function getTickets() {
+                try {
+                    const response = await TicketService.getTickets()
+                    if (!response.ok) throw new Error(`Response Status: ${response.status}`)
+                    const result = await response.json()
+                    setTickets(result)
+                } catch (error) {
+                    console.error('Failed to fetch the tickets:', error)
+                    alert("Could not load the tickets. Please try again.")
+                }
             }
-            finally{
-                setIsLoading(false)
+
+            async function getTenants() {
+                try {
+                    const response = await TenantService.getTenants()
+                    if (!response.ok) throw new Error(`Response Status: ${response.status}`)
+                    const result = await response.json()
+                    setTenants(result)
+                } catch (error) {
+                    console.error('Failed to fetch the tenants:', error)
+                    alert("Could not load the tenants. Please try again.")
+                }
             }
+
+            async function getProperties() {
+                try {
+                    const response = await PropertyService.getProperties()
+                    if (!response.ok) throw new Error(`Response Status: ${response.status}`)
+                    const result = await response.json()
+                    setProperties(result)
+                } catch (error) {
+                    console.error('Failed to fetch the properties:', error)
+                    alert("Could not load your properties. Please try again.")
+                }
+            }
+
+            await Promise.all([getTickets(), getTenants(), getProperties()])
+
+            setIsLoading(false);
         }
-        getTickets()
+
+        loadDashboard();
     }, []);
 
     async function handleFixTicket(ticketToUpdate) {
@@ -63,50 +93,50 @@ export const LandlordDashboard = ({ name, tenants, properties }) => {
 
     return (
         <>
-           <h2>Hello {name} </h2>
+            <h2>Hello {name} </h2>
 
             <div>
-              <h2>Tickets List</h2>
+                <h2>Tickets List</h2>
             </div>
 
-           <ul>
-               {tickets.map(t => (<li key= {t.ticketId}>
-                {t.ticketId},
-                {t.tenantFullName},
-                {t.subject}, 
-                {t.description},
-                {t.status},   <button onClick={() => handleFixTicket(t)}>Mark as fixed</button> <button onClick={() => deleteTicket(t.ticketId)}> Delete</button>
-               </li>))} 
-           </ul> <br />
+            <ul>
+                {tickets.map(t => (<li key={t.ticketId}>
+                    {t.ticketId},
+                    {t.tenantFullName},
+                    {t.subject},
+                    {t.description},
+                    {t.status},   <button onClick={() => handleFixTicket(t)}>Mark as fixed</button> <button onClick={() => deleteTicket(t.ticketId)}> Delete</button>
+                </li>))}
+            </ul> <br />
 
-           <div>
-              <h2>Tenants List</h2>
-           </div>
+            <div>
+                <h2>Tenants List</h2>
+            </div>
 
-           <ul>
-              {tenants.map(t => (<li key= {t.tenantId}>
-                {t.tenantId},
-                {t.fullName},
-                {t.address},
-                {t.email},
-                {t.phone},
-                {t.birthDate}
-              </li>))}
-           </ul>
+            <ul>
+                {tenants.map(t => (<li key={t.tenantId}>
+                    {t.tenantId},
+                    {t.fullName},
+                    {t.address},
+                    {t.email},
+                    {t.phone},
+                    {t.birthDate}
+                </li>))}
+            </ul>
 
-           <div>
-              <h2>Properties List</h2>
-           </div>
+            <div>
+                <h2>Properties List</h2>
+            </div>
 
-           <ul>
-              {properties.map(p => (<li key= {p.propertyId}>
-                {p.propertyId},
-                {p.address},
-                {p.price},
-                {p.bedrooms},
-                {p.leaseEndDate}
-              </li>))}
-           </ul>
+            <ul>
+                {properties.map(p => (<li key={p.propertyId}>
+                    {p.propertyId},
+                    {p.address},
+                    {p.price},
+                    {p.bedrooms},
+                    {p.leaseEndDate}
+                </li>))}
+            </ul>
         </>
     )
 }
